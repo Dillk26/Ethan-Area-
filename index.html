@@ -1,386 +1,431 @@
-import React, { useState } from 'react';
-
-const ShapeIcon = ({ shape }) => {
-  switch (shape) {
-    case 'Square':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm">
-          <rect x="20" y="20" width="60" height="60" fill="#ffedd5" stroke="#f97316" strokeWidth="3" rx="4" />
-          <text x="50" y="95" textAnchor="middle" fontSize="12" fill="#ea580c" fontWeight="bold">side (s)</text>
-          <text x="12" y="54" textAnchor="end" fontSize="12" fill="#ea580c" fontWeight="bold">s</text>
-        </svg>
-      );
-    case 'Rectangle':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm">
-          <rect x="10" y="25" width="80" height="50" fill="#bfdbfe" stroke="#3b82f6" strokeWidth="3" rx="4" />
-          <text x="50" y="85" textAnchor="middle" fontSize="12" fill="#3b82f6" fontWeight="bold">base (b)</text>
-          <text x="9" y="50" textAnchor="end" fontSize="12" fill="#3b82f6" fontWeight="bold">height (h)</text>
-        </svg>
-      );
-    case 'Triangle':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
-          <polygon points="50,15 10,80 90,80" fill="#bbf7d0" stroke="#22c55e" strokeWidth="3" strokeLinejoin="round" />
-          <line x1="50" y1="15" x2="50" y2="80" stroke="#22c55e" strokeWidth="2" strokeDasharray="4" />
-          <rect x="50" y="75" width="5" height="5" fill="none" stroke="#22c55e" strokeWidth="1" />
-          <text x="50" y="92" textAnchor="middle" fontSize="12" fill="#16a34a" fontWeight="bold">base (b)</text>
-          <text x="54" y="50" textAnchor="start" fontSize="12" fill="#16a34a" fontWeight="bold">height (h)</text>
-        </svg>
-      );
-    case 'Parallelogram':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
-          <polygon points="30,20 95,20 75,80 10,80" fill="#fef08a" stroke="#eab308" strokeWidth="3" strokeLinejoin="round" />
-          <line x1="30" y1="20" x2="30" y2="80" stroke="#eab308" strokeWidth="2" strokeDasharray="4" />
-          <rect x="30" y="75" width="5" height="5" fill="none" stroke="#eab308" strokeWidth="1" />
-          <text x="42" y="92" textAnchor="middle" fontSize="12" fill="#ca8a04" fontWeight="bold">base (b)</text>
-          <text x="33" y="50" textAnchor="start" fontSize="12" fill="#ca8a04" fontWeight="bold">height (h)</text>
-        </svg>
-      );
-    case 'Trapezoid':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
-          <polygon points="30,20 70,20 90,80 10,80" fill="#e9d5ff" stroke="#a855f7" strokeWidth="3" strokeLinejoin="round" />
-          <line x1="30" y1="20" x2="30" y2="80" stroke="#a855f7" strokeWidth="2" strokeDasharray="4" />
-          <rect x="30" y="75" width="5" height="5" fill="none" stroke="#a855f7" strokeWidth="1" />
-          <text x="50" y="14" textAnchor="middle" fontSize="12" fill="#9333ea" fontWeight="bold">base 1 (b₁)</text>
-          <text x="50" y="92" textAnchor="middle" fontSize="12" fill="#9333ea" fontWeight="bold">base 2 (b₂)</text>
-          <text x="33" y="50" textAnchor="start" fontSize="12" fill="#9333ea" fontWeight="bold">h</text>
-        </svg>
-      );
-    case 'Circle':
-      return (
-        <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
-          <circle cx="50" cy="50" r="35" fill="#fce7f3" stroke="#ec4899" strokeWidth="3" />
-          <line x1="50" y1="50" x2="85" y2="50" stroke="#ec4899" strokeWidth="2" strokeDasharray="4" />
-          <circle cx="50" cy="50" r="3" fill="#be185d" />
-          <text x="67" y="45" textAnchor="middle" fontSize="12" fill="#be185d" fontWeight="bold">radius (r)</text>
-        </svg>
-      );
-    default:
-      return null;
-  }
-};
-
-const shapesData = [
-  {
-    name: 'Square',
-    formula: 'A = s × s',
-    altFormula: '(or s²)',
-    description: 'Multiply the side by itself.',
-    color: 'bg-orange-50 border-orange-200 text-orange-900',
-    titleColor: 'text-orange-700',
-  },
-  {
-    name: 'Rectangle',
-    formula: 'A = b × h',
-    altFormula: '(or Length × Width)',
-    description: 'Multiply the base by the height.',
-    color: 'bg-blue-50 border-blue-200 text-blue-900',
-    titleColor: 'text-blue-700',
-  },
-  {
-    name: 'Triangle',
-    formula: 'A = ½ × b × h',
-    altFormula: '(or (b × h) ÷ 2)',
-    description: 'Multiply base times height, then cut it in half!',
-    color: 'bg-green-50 border-green-200 text-green-900',
-    titleColor: 'text-green-700',
-  },
-  {
-    name: 'Parallelogram',
-    formula: 'A = b × h',
-    altFormula: 'Just like a rectangle!',
-    description: 'Multiply the base by the straight-up height (not the slanted side).',
-    color: 'bg-yellow-50 border-yellow-200 text-yellow-900',
-    titleColor: 'text-yellow-700',
-  },
-  {
-    name: 'Trapezoid',
-    formula: 'A = ½ × (b₁ + b₂) × h',
-    altFormula: 'The trickiest one!',
-    description: 'Add the top and bottom bases, multiply by height, then cut in half.',
-    color: 'bg-purple-50 border-purple-200 text-purple-900',
-    titleColor: 'text-purple-700',
-  },
-  {
-    name: 'Circle',
-    formula: 'A = π × r × r',
-    altFormula: '(or πr²)',
-    description: 'Multiply pi (usually 3.14) by the radius times the radius.',
-    color: 'bg-pink-50 border-pink-200 text-pink-900',
-    titleColor: 'text-pink-700',
-  }
-];
-
-const practiceQuestions = [
-  {
-    id: 0,
-    shape: 'Square',
-    question: 'Ethan is making a square poster for a school project. One side of the poster is 7 inches long. What is the area of the poster?',
-    steps: [
-      'Write down the formula: A = s × s',
-      'Plug in the number: s = 7. So, A = 7 × 7',
-      'Multiply it together: 7 × 7 = 49'
-    ],
-    answer: '49 square inches'
-  },
-  {
-    id: 1,
-    shape: 'Rectangle',
-    question: 'Ethan is building a rectangular Lego baseplate. The base is 10 studs long and the height is 6 studs. What is the area of the baseplate?',
-    steps: [
-      'Write down the formula: A = b × h',
-      'Plug in the numbers: b = 10, h = 6. So, A = 10 × 6',
-      'Multiply them together: 10 × 6 = 60'
-    ],
-    answer: '60 square studs'
-  },
-  {
-    id: 2,
-    shape: 'Triangle',
-    question: 'A triangular slice of pizza has a base of 6 inches and a height of 8 inches. What is the area of the pizza slice?',
-    steps: [
-      'Write down the formula: A = ½ × b × h',
-      'Plug in the numbers: b = 6, h = 8. So, A = ½ × 6 × 8',
-      'First, multiply the base and height: 6 × 8 = 48',
-      'Now, find half of 48 (divide by 2): 48 ÷ 2 = 24'
-    ],
-    answer: '24 square inches'
-  },
-  {
-    id: 3,
-    shape: 'Parallelogram',
-    question: 'A skateboard ramp has a parallelogram shaped side. The base is 12 feet and the straight height is 4 feet. What is the area?',
-    steps: [
-      'Write down the formula: A = b × h (Remember, use straight height, not the slant!)',
-      'Plug in the numbers: b = 12, h = 4. So, A = 12 × 4',
-      'Multiply them together: 12 × 4 = 48'
-    ],
-    answer: '48 square feet'
-  },
-  {
-    id: 4,
-    shape: 'Trapezoid',
-    question: 'A trapezoid-shaped window has a top base of 4 feet, a bottom base of 6 feet, and a height of 5 feet. What is the area?',
-    steps: [
-      'Write down the formula: A = ½ × (b₁ + b₂) × h',
-      'Plug in the numbers: b₁ = 4, b₂ = 6, h = 5. So, A = ½ × (4 + 6) × 5',
-      'Step 1 (Parentheses first): Add the bases together. 4 + 6 = 10',
-      'Step 2: Multiply by the height. 10 × 5 = 50',
-      'Step 3: Cut it in half (divide by 2). 50 ÷ 2 = 25'
-    ],
-    answer: '25 square feet'
-  },
-  {
-    id: 5,
-    shape: 'Circle',
-    question: 'Ethan found a circular shield in a video game. The radius of the shield is 4 feet. What is its area? (Use 3.14 for π)',
-    steps: [
-      'Write down the formula: A = π × r × r',
-      'Plug in the numbers: r = 4, and π = 3.14. So, A = 3.14 × 4 × 4',
-      'First, multiply the radius by itself: 4 × 4 = 16',
-      'Now, multiply by pi: 3.14 × 16 = 50.24'
-    ],
-    answer: '50.24 square feet'
-  }
-];
-
-const PracticeCard = ({ q }) => {
-  const [currentStep, setCurrentStep] = useState(0);
-
-  const nextStep = () => {
-    if (currentStep < q.steps.length + 1) {
-      setCurrentStep(currentStep + 1);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ethan's Area Cheat Sheet</title>
+  
+  <!-- React and ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for compiling JSX in the browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          animation: {
+            'bounce-short': 'bounceShort 1s ease-in-out 3',
+          },
+          keyframes: {
+            bounceShort: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10%)' },
+            }
+          }
+        }
+      }
     }
-  };
+  </script>
+</head>
+<body>
+  <div id="root"></div>
 
-  const reset = () => setCurrentStep(0);
+  <script type="text/babel">
+    const { useState } = React;
 
-  return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col h-full">
-      <div className="flex items-center gap-3 mb-4">
-        <span className="bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm">
-          {q.shape} Challenge
-        </span>
-      </div>
-      
-      <p className="text-lg text-slate-800 font-medium mb-6 flex-grow">
-        {q.question}
-      </p>
+    const ShapeIcon = ({ shape }) => {
+      switch (shape) {
+        case 'Square':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm">
+              <rect x="20" y="20" width="60" height="60" fill="#ffedd5" stroke="#f97316" strokeWidth="3" rx="4" />
+              <text x="50" y="95" textAnchor="middle" fontSize="12" fill="#ea580c" fontWeight="bold">side (s)</text>
+              <text x="12" y="54" textAnchor="end" fontSize="12" fill="#ea580c" fontWeight="bold">s</text>
+            </svg>
+          );
+        case 'Rectangle':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm">
+              <rect x="10" y="25" width="80" height="50" fill="#bfdbfe" stroke="#3b82f6" strokeWidth="3" rx="4" />
+              <text x="50" y="85" textAnchor="middle" fontSize="12" fill="#3b82f6" fontWeight="bold">base (b)</text>
+              <text x="9" y="50" textAnchor="end" fontSize="12" fill="#3b82f6" fontWeight="bold">height (h)</text>
+            </svg>
+          );
+        case 'Triangle':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
+              <polygon points="50,15 10,80 90,80" fill="#bbf7d0" stroke="#22c55e" strokeWidth="3" strokeLinejoin="round" />
+              <line x1="50" y1="15" x2="50" y2="80" stroke="#22c55e" strokeWidth="2" strokeDasharray="4" />
+              <rect x="50" y="75" width="5" height="5" fill="none" stroke="#22c55e" strokeWidth="1" />
+              <text x="50" y="92" textAnchor="middle" fontSize="12" fill="#16a34a" fontWeight="bold">base (b)</text>
+              <text x="54" y="50" textAnchor="start" fontSize="12" fill="#16a34a" fontWeight="bold">height (h)</text>
+            </svg>
+          );
+        case 'Parallelogram':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
+              <polygon points="30,20 95,20 75,80 10,80" fill="#fef08a" stroke="#eab308" strokeWidth="3" strokeLinejoin="round" />
+              <line x1="30" y1="20" x2="30" y2="80" stroke="#eab308" strokeWidth="2" strokeDasharray="4" />
+              <rect x="30" y="75" width="5" height="5" fill="none" stroke="#eab308" strokeWidth="1" />
+              <text x="42" y="92" textAnchor="middle" fontSize="12" fill="#ca8a04" fontWeight="bold">base (b)</text>
+              <text x="33" y="50" textAnchor="start" fontSize="12" fill="#ca8a04" fontWeight="bold">height (h)</text>
+            </svg>
+          );
+        case 'Trapezoid':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
+              <polygon points="30,20 70,20 90,80 10,80" fill="#e9d5ff" stroke="#a855f7" strokeWidth="3" strokeLinejoin="round" />
+              <line x1="30" y1="20" x2="30" y2="80" stroke="#a855f7" strokeWidth="2" strokeDasharray="4" />
+              <rect x="30" y="75" width="5" height="5" fill="none" stroke="#a855f7" strokeWidth="1" />
+              <text x="50" y="14" textAnchor="middle" fontSize="12" fill="#9333ea" fontWeight="bold">base 1 (b₁)</text>
+              <text x="50" y="92" textAnchor="middle" fontSize="12" fill="#9333ea" fontWeight="bold">base 2 (b₂)</text>
+              <text x="33" y="50" textAnchor="start" fontSize="12" fill="#9333ea" fontWeight="bold">h</text>
+            </svg>
+          );
+        case 'Circle':
+          return (
+            <svg viewBox="0 0 100 100" className="w-16 h-16 drop-shadow-sm overflow-visible">
+              <circle cx="50" cy="50" r="35" fill="#fce7f3" stroke="#ec4899" strokeWidth="3" />
+              <line x1="50" y1="50" x2="85" y2="50" stroke="#ec4899" strokeWidth="2" strokeDasharray="4" />
+              <circle cx="50" cy="50" r="3" fill="#be185d" />
+              <text x="67" y="45" textAnchor="middle" fontSize="12" fill="#be185d" fontWeight="bold">radius (r)</text>
+            </svg>
+          );
+        default:
+          return null;
+      }
+    };
 
-      <div className="space-y-3 mb-6">
-        {q.steps.map((step, index) => (
-          <div 
-            key={index} 
-            className={`p-3 rounded-lg text-slate-700 transition-all duration-300 ${
-              currentStep > index ? 'bg-slate-50 border border-slate-100 opacity-100 translate-y-0' : 'hidden opacity-0 translate-y-2'
-            }`}
-          >
-            <span className="font-bold text-indigo-500 mr-2">Step {index + 1}:</span>
-            {step}
-          </div>
-        ))}
-        
-        {currentStep > q.steps.length && (
-          <div className="p-4 mt-4 bg-emerald-50 border border-emerald-200 rounded-lg text-center animate-bounce-short">
-            <span className="block text-sm text-emerald-600 font-bold uppercase tracking-wider mb-1">Final Answer</span>
-            <span className="text-2xl font-black text-emerald-700">
-              {q.answer} 🎉
+    const shapesData = [
+      {
+        name: 'Square',
+        formula: 'A = s × s',
+        altFormula: '(or s²)',
+        description: 'Multiply the side by itself.',
+        color: 'bg-orange-50 border-orange-200 text-orange-900',
+        titleColor: 'text-orange-700',
+      },
+      {
+        name: 'Rectangle',
+        formula: 'A = b × h',
+        altFormula: '(or Length × Width)',
+        description: 'Multiply the base by the height.',
+        color: 'bg-blue-50 border-blue-200 text-blue-900',
+        titleColor: 'text-blue-700',
+      },
+      {
+        name: 'Triangle',
+        formula: 'A = ½ × b × h',
+        altFormula: '(or (b × h) ÷ 2)',
+        description: 'Multiply base times height, then cut it in half!',
+        color: 'bg-green-50 border-green-200 text-green-900',
+        titleColor: 'text-green-700',
+      },
+      {
+        name: 'Parallelogram',
+        formula: 'A = b × h',
+        altFormula: 'Just like a rectangle!',
+        description: 'Multiply the base by the straight-up height (not the slanted side).',
+        color: 'bg-yellow-50 border-yellow-200 text-yellow-900',
+        titleColor: 'text-yellow-700',
+      },
+      {
+        name: 'Trapezoid',
+        formula: 'A = ½ × (b₁ + b₂) × h',
+        altFormula: 'The trickiest one!',
+        description: 'Add the top and bottom bases, multiply by height, then cut in half.',
+        color: 'bg-purple-50 border-purple-200 text-purple-900',
+        titleColor: 'text-purple-700',
+      },
+      {
+        name: 'Circle',
+        formula: 'A = π × r × r',
+        altFormula: '(or πr²)',
+        description: 'Multiply pi (usually 3.14) by the radius times the radius.',
+        color: 'bg-pink-50 border-pink-200 text-pink-900',
+        titleColor: 'text-pink-700',
+      }
+    ];
+
+    const practiceQuestions = [
+      {
+        id: 0,
+        shape: 'Square',
+        question: 'Ethan is making a square poster for a school project. One side of the poster is 7 inches long. What is the area of the poster?',
+        steps: [
+          'Write down the formula: A = s × s',
+          'Plug in the number: s = 7. So, A = 7 × 7',
+          'Multiply it together: 7 × 7 = 49'
+        ],
+        answer: '49 square inches'
+      },
+      {
+        id: 1,
+        shape: 'Rectangle',
+        question: 'Ethan is building a rectangular Lego baseplate. The base is 10 studs long and the height is 6 studs. What is the area of the baseplate?',
+        steps: [
+          'Write down the formula: A = b × h',
+          'Plug in the numbers: b = 10, h = 6. So, A = 10 × 6',
+          'Multiply them together: 10 × 6 = 60'
+        ],
+        answer: '60 square studs'
+      },
+      {
+        id: 2,
+        shape: 'Triangle',
+        question: 'A triangular slice of pizza has a base of 6 inches and a height of 8 inches. What is the area of the pizza slice?',
+        steps: [
+          'Write down the formula: A = ½ × b × h',
+          'Plug in the numbers: b = 6, h = 8. So, A = ½ × 6 × 8',
+          'First, multiply the base and height: 6 × 8 = 48',
+          'Now, find half of 48 (divide by 2): 48 ÷ 2 = 24'
+        ],
+        answer: '24 square inches'
+      },
+      {
+        id: 3,
+        shape: 'Parallelogram',
+        question: 'A skateboard ramp has a parallelogram shaped side. The base is 12 feet and the straight height is 4 feet. What is the area?',
+        steps: [
+          'Write down the formula: A = b × h (Remember, use straight height, not the slant!)',
+          'Plug in the numbers: b = 12, h = 4. So, A = 12 × 4',
+          'Multiply them together: 12 × 4 = 48'
+        ],
+        answer: '48 square feet'
+      },
+      {
+        id: 4,
+        shape: 'Trapezoid',
+        question: 'A trapezoid-shaped window has a top base of 4 feet, a bottom base of 6 feet, and a height of 5 feet. What is the area?',
+        steps: [
+          'Write down the formula: A = ½ × (b₁ + b₂) × h',
+          'Plug in the numbers: b₁ = 4, b₂ = 6, h = 5. So, A = ½ × (4 + 6) × 5',
+          'Step 1 (Parentheses first): Add the bases together. 4 + 6 = 10',
+          'Step 2: Multiply by the height. 10 × 5 = 50',
+          'Step 3: Cut it in half (divide by 2). 50 ÷ 2 = 25'
+        ],
+        answer: '25 square feet'
+      },
+      {
+        id: 5,
+        shape: 'Circle',
+        question: 'Ethan found a circular shield in a video game. The radius of the shield is 4 feet. What is its area? (Use 3.14 for π)',
+        steps: [
+          'Write down the formula: A = π × r × r',
+          'Plug in the numbers: r = 4, and π = 3.14. So, A = 3.14 × 4 × 4',
+          'First, multiply the radius by itself: 4 × 4 = 16',
+          'Now, multiply by pi: 3.14 × 16 = 50.24'
+        ],
+        answer: '50.24 square feet'
+      }
+    ];
+
+    const PracticeCard = ({ q }) => {
+      const [currentStep, setCurrentStep] = useState(0);
+
+      const nextStep = () => {
+        if (currentStep < q.steps.length + 1) {
+          setCurrentStep(currentStep + 1);
+        }
+      };
+
+      const reset = () => setCurrentStep(0);
+
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col h-full">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm">
+              {q.shape} Challenge
             </span>
           </div>
-        )}
-      </div>
-
-      <div className="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center">
-        {currentStep <= q.steps.length ? (
-          <button 
-            onClick={nextStep}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-sm active:scale-95"
-          >
-            {currentStep === 0 ? "Show Me How!" : currentStep === q.steps.length ? "Reveal Final Answer!" : "Next Step"}
-          </button>
-        ) : (
-          <button 
-            onClick={reset}
-            className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-lg transition-colors active:scale-95"
-          >
-            Try Again
-          </button>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState('cheat-sheet');
-
-  return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-12 selection:bg-indigo-200">
-      {/* Header */}
-      <header className="bg-indigo-600 text-white py-12 px-6 shadow-md mb-8 rounded-b-[2.5rem]">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 drop-shadow-sm">
-            Ethan's Area Cheat Sheet 📐
-          </h1>
-          <p className="text-indigo-100 text-lg md:text-xl font-medium max-w-2xl mx-auto">
-            Everything you need to master 6th-grade geometry. You've got this!
+          
+          <p className="text-lg text-slate-800 font-medium mb-6 flex-grow">
+            {q.question}
           </p>
-        </div>
-      </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6">
-        
-        {/* Navigation Tabs */}
-        <div className="flex justify-center mb-8 gap-4">
-          <button 
-            onClick={() => setActiveTab('cheat-sheet')}
-            className={`px-6 py-3 rounded-full font-bold text-lg transition-all ${
-              activeTab === 'cheat-sheet' 
-                ? 'bg-indigo-600 text-white shadow-md transform scale-105' 
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            📖 The Formulas
-          </button>
-          <button 
-            onClick={() => setActiveTab('practice')}
-            className={`px-6 py-3 rounded-full font-bold text-lg transition-all ${
-              activeTab === 'practice' 
-                ? 'bg-emerald-500 text-white shadow-md transform scale-105' 
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-            }`}
-          >
-            ✏️ Practice Time
-          </button>
-        </div>
-
-        {/* Tab Content: Cheat Sheet */}
-        {activeTab === 'cheat-sheet' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
-            {shapesData.map((shape) => (
+          <div className="space-y-3 mb-6">
+            {q.steps.map((step, index) => (
               <div 
-                key={shape.name} 
-                className={`relative overflow-hidden rounded-2xl border-2 p-6 flex items-center gap-6 ${shape.color} transition-transform hover:-translate-y-1`}
+                key={index} 
+                className={`p-3 rounded-lg text-slate-700 transition-all duration-300 ${
+                  currentStep > index ? 'bg-slate-50 border border-slate-100 opacity-100 translate-y-0' : 'hidden opacity-0 translate-y-2'
+                }`}
               >
-                <div className="flex-shrink-0 bg-white/60 p-3 rounded-xl">
-                  <ShapeIcon shape={shape.name} />
-                </div>
-                <div>
-                  <h2 className={`text-2xl font-black mb-1 ${shape.titleColor}`}>
-                    {shape.name}
-                  </h2>
-                  <div className="bg-white/80 inline-block px-3 py-1 rounded-md mb-2 border border-white">
-                    <span className="font-mono text-xl font-bold tracking-wider">{shape.formula}</span>
-                  </div>
-                  <p className="text-sm font-semibold opacity-80 mb-2">{shape.altFormula}</p>
-                  <p className="text-sm leading-relaxed font-medium">
-                    {shape.description}
-                  </p>
-                </div>
+                <span className="font-bold text-indigo-500 mr-2">Step {index + 1}:</span>
+                {step}
               </div>
             ))}
             
-            {/* Quick Tips Box */}
-            <div className="md:col-span-2 mt-4 bg-slate-800 text-white rounded-2xl p-6 shadow-lg border border-slate-700">
-              <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-indigo-300">
-                💡 Ethan's Pro Tips for Area
-              </h3>
-              <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <li className="bg-slate-700/50 p-4 rounded-xl">
-                  <span className="block text-2xl mb-2">📏</span>
-                  <strong className="block text-indigo-200 mb-1">Area is inside!</strong> 
-                  <span className="text-sm text-slate-300">Area measures the flat space inside a shape. Always measured in "square" units (like cm² or in²).</span>
-                </li>
-                <li className="bg-slate-700/50 p-4 rounded-xl">
-                  <span className="block text-2xl mb-2">⬆️</span>
-                  <strong className="block text-indigo-200 mb-1">Find the right angle.</strong> 
-                  <span className="text-sm text-slate-300">Base and height must always meet at a 90° straight angle (like an 'L'). Don't use slanted sides for height!</span>
-                </li>
-                <li className="bg-slate-700/50 p-4 rounded-xl">
-                  <span className="block text-2xl mb-2">🍕</span>
-                  <strong className="block text-indigo-200 mb-1">Triangles are half.</strong> 
-                  <span className="text-sm text-slate-300">A triangle is just half of a rectangle. That's why the formula has a ½ in front of it!</span>
-                </li>
-                <li className="bg-slate-700/50 p-4 rounded-xl">
-                  <span className="block text-2xl mb-2">⭕</span>
-                  <strong className="block text-indigo-200 mb-1">Circles need Pi!</strong> 
-                  <span className="text-sm text-slate-300">The radius is halfway across the circle. Square it (multiply by itself), then multiply by π (3.14).</span>
-                </li>
-              </ul>
-            </div>
+            {currentStep > q.steps.length && (
+              <div className="p-4 mt-4 bg-emerald-50 border border-emerald-200 rounded-lg text-center animate-bounce-short">
+                <span className="block text-sm text-emerald-600 font-bold uppercase tracking-wider mb-1">Final Answer</span>
+                <span className="text-2xl font-black text-emerald-700">
+                  {q.answer} 🎉
+                </span>
+              </div>
+            )}
           </div>
-        )}
 
-        {/* Tab Content: Practice */}
-        {activeTab === 'practice' && (
-          <div className="animate-fade-in">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-black text-slate-800 mb-2">Let's solve some problems!</h2>
-              <p className="text-slate-600">Click the buttons to reveal the steps one by one.</p>
+          <div className="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center">
+            {currentStep <= q.steps.length ? (
+              <button 
+                onClick={nextStep}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-sm active:scale-95"
+              >
+                {currentStep === 0 ? "Show Me How!" : currentStep === q.steps.length ? "Reveal Final Answer!" : "Next Step"}
+              </button>
+            ) : (
+              <button 
+                onClick={reset}
+                className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-lg transition-colors active:scale-95"
+              >
+                Try Again
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('cheat-sheet');
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-12 selection:bg-indigo-200">
+          {/* Header */}
+          <header className="bg-indigo-600 text-white py-12 px-6 shadow-md mb-8 rounded-b-[2.5rem]">
+            <div className="max-w-4xl mx-auto text-center">
+              <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4 drop-shadow-sm">
+                Ethan's Area Cheat Sheet 📐
+              </h1>
+              <p className="text-indigo-100 text-lg md:text-xl font-medium max-w-2xl mx-auto">
+                Everything you need to master 6th-grade geometry. You've got this!
+              </p>
             </div>
+          </header>
+
+          <main className="max-w-5xl mx-auto px-4 sm:px-6">
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {practiceQuestions.map((q) => (
-                <PracticeCard key={q.id} q={q} />
-              ))}
+            {/* Navigation Tabs */}
+            <div className="flex justify-center mb-8 gap-4">
+              <button 
+                onClick={() => setActiveTab('cheat-sheet')}
+                className={`px-6 py-3 rounded-full font-bold text-lg transition-all ${
+                  activeTab === 'cheat-sheet' 
+                    ? 'bg-indigo-600 text-white shadow-md transform scale-105' 
+                    : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                }`}
+              >
+                📖 The Formulas
+              </button>
+              <button 
+                onClick={() => setActiveTab('practice')}
+                className={`px-6 py-3 rounded-full font-bold text-lg transition-all ${
+                  activeTab === 'practice' 
+                    ? 'bg-emerald-500 text-white shadow-md transform scale-105' 
+                    : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                }`}
+              >
+                ✏️ Practice Time
+              </button>
             </div>
-          </div>
-        )}
-      </main>
 
-      {/* Global Styles for Animations */}
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-          animation: fadeIn 0.4s ease-out forwards;
-        }
-      `}} />
-    </div>
-  );
-}
+            {/* Tab Content: Cheat Sheet */}
+            {activeTab === 'cheat-sheet' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
+                {shapesData.map((shape) => (
+                  <div 
+                    key={shape.name} 
+                    className={`relative overflow-hidden rounded-2xl border-2 p-6 flex items-center gap-6 ${shape.color} transition-transform hover:-translate-y-1`}
+                  >
+                    <div className="flex-shrink-0 bg-white/60 p-3 rounded-xl">
+                      <ShapeIcon shape={shape.name} />
+                    </div>
+                    <div>
+                      <h2 className={`text-2xl font-black mb-1 ${shape.titleColor}`}>
+                        {shape.name}
+                      </h2>
+                      <div className="bg-white/80 inline-block px-3 py-1 rounded-md mb-2 border border-white">
+                        <span className="font-mono text-xl font-bold tracking-wider">{shape.formula}</span>
+                      </div>
+                      <p className="text-sm font-semibold opacity-80 mb-2">{shape.altFormula}</p>
+                      <p className="text-sm leading-relaxed font-medium">
+                        {shape.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* Quick Tips Box */}
+                <div className="md:col-span-2 mt-4 bg-slate-800 text-white rounded-2xl p-6 shadow-lg border border-slate-700">
+                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-indigo-300">
+                    💡 Ethan's Pro Tips for Area
+                  </h3>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <li className="bg-slate-700/50 p-4 rounded-xl">
+                      <span className="block text-2xl mb-2">📏</span>
+                      <strong className="block text-indigo-200 mb-1">Area is inside!</strong> 
+                      <span className="text-sm text-slate-300">Area measures the flat space inside a shape. Always measured in "square" units (like cm² or in²).</span>
+                    </li>
+                    <li className="bg-slate-700/50 p-4 rounded-xl">
+                      <span className="block text-2xl mb-2">⬆️</span>
+                      <strong className="block text-indigo-200 mb-1">Find the right angle.</strong> 
+                      <span className="text-sm text-slate-300">Base and height must always meet at a 90° straight angle (like an 'L'). Don't use slanted sides for height!</span>
+                    </li>
+                    <li className="bg-slate-700/50 p-4 rounded-xl">
+                      <span className="block text-2xl mb-2">🍕</span>
+                      <strong className="block text-indigo-200 mb-1">Triangles are half.</strong> 
+                      <span className="text-sm text-slate-300">A triangle is just half of a rectangle. That's why the formula has a ½ in front of it!</span>
+                    </li>
+                    <li className="bg-slate-700/50 p-4 rounded-xl">
+                      <span className="block text-2xl mb-2">⭕</span>
+                      <strong className="block text-indigo-200 mb-1">Circles need Pi!</strong> 
+                      <span className="text-sm text-slate-300">The radius is halfway across the circle. Square it (multiply by itself), then multiply by π (3.14).</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Tab Content: Practice */}
+            {activeTab === 'practice' && (
+              <div className="animate-fade-in">
+                <div className="text-center mb-8">
+                  <h2 className="text-3xl font-black text-slate-800 mb-2">Let's solve some problems!</h2>
+                  <p className="text-slate-600">Click the buttons to reveal the steps one by one.</p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {practiceQuestions.map((q) => (
+                    <PracticeCard key={q.id} q={q} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* Global Styles for Animations */}
+          <style dangerouslySetInnerHTML={{__html: `
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(10px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+              animation: fadeIn 0.4s ease-out forwards;
+            }
+          `}} />
+        </div>
+      );
+    }
+
+    // Mount the application to the root div
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
